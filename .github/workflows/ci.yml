@@ -20,6 +20,14 @@ jobs:
         with:
           python-version: "3.12"
 
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+
+      - name: Run Go Concurrent RingAggregator Race-Detector Tests
+        working-directory: quant-canvas/go_stream_service
+        run: go test -race -v ./...
+
       - name: Run Node.js SaaS API & Bundle Verification Tests
         run: node --test backend/test_saas_api.mjs
 
