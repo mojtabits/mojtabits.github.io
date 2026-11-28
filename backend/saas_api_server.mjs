@@ -60,6 +60,29 @@ export class CryptoBillingLedger {
     this.balances.set(userId, next);
     return { status: "CREDITED", balance: next, receiptId: crypto.randomUUID() };
   }
+
+  /**
+   * Atomic compare-and-decrement guard preventing concurrent TOCTOU double-spend
+   * (mirrors MongoDB `findOneAndUpdate({ _id, balanceCents: { $gte: costCents } }, { $inc: { balanceCents: -costCents } })`).
+   */
+  async purchaseLabelAtomic(userId, costUsdt, callUpstreamLabelApi) {
+    const costCents = Math.round(costUsdt * 100);
+    const curCents = Math.round((this.balances.get(userId) || 0) * 100);
+    if (costCents <= 0 || curCents < costCents) {
+      throw new Error("INSUFFICIENT_BALANCE");
+    }
+    // Synchronously reserve funds BEFORE awaiting async external label REST API
+    this.balances.set(userId, +((curCents - costCents) / 100).toFixed(2));
+    try {
+      const label = await callUpstreamLabelApi();
+      return { status: "ISSUED", remainingBalance: this.balances.get(userId), label };
+    } catch (err) {
+      // Compensating refund if upstream carrier API errors out
+      const latestCents = Math.round((this.balances.get(userId) || 0) * 100);
+      this.balances.set(userId, +((latestCents + costCents) / 100).toFixed(2));
+      throw err;
+    }
+  }
 }
 
 export function createSaasServer() {

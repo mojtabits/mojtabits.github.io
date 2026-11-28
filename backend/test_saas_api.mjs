@@ -35,6 +35,23 @@ test("CryptoBillingLedger enforces idempotent on-chain txHash crediting", () => 
   assert.equal(dup.balance, 50);
 });
 
+test("Atomic balance reservation prevents $10 concurrent double-spend across simultaneous label requests", async () => {
+  const ledger = new CryptoBillingLedger();
+  ledger.creditDeposit("usr_race", "0x" + "cd".repeat(32), 10.0);
+
+  const slowUpstreamApi = () => new Promise(resolve => setTimeout(() => resolve({ tracking: "9405511899" }), 20));
+  const results = await Promise.allSettled([
+    ledger.purchaseLabelAtomic("usr_race", 10.0, slowUpstreamApi),
+    ledger.purchaseLabelAtomic("usr_race", 10.0, slowUpstreamApi),
+  ]);
+
+  const fulfilled = results.filter(r => r.status === "fulfilled");
+  const rejected = results.filter(r => r.status === "rejected");
+  assert.equal(fulfilled.length, 1, "Exactly one $10 request must succeed");
+  assert.equal(rejected.length, 1, "Simultaneous second $10 request must be rejected");
+  assert.equal(ledger.balances.get("usr_race"), 0);
+});
+
 test("All 3 live SaaS web application bundles exist and contain valid entrypoints", () => {
   const root = path.resolve(import.meta.dirname, "..");
   for (const appDir of ["seo-pulse", "scrape-forge", "ship-crypto", "wallet-app"]) {
