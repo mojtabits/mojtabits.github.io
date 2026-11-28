@@ -37,7 +37,7 @@ test("CryptoBillingLedger enforces idempotent on-chain txHash crediting", () => 
 
 test("All 3 live SaaS web application bundles exist and contain valid entrypoints", () => {
   const root = path.resolve(import.meta.dirname, "..");
-  for (const appDir of ["seo-pulse", "scrape-forge", "ship-crypto"]) {
+  for (const appDir of ["seo-pulse", "scrape-forge", "ship-crypto", "wallet-app"]) {
     const html = fs.readFileSync(path.join(root, appDir, "index.html"), "utf8");
     const js = fs.readFileSync(path.join(root, appDir, "app.js"), "utf8");
     assert.ok(html.includes("<script src=\"./app.js\"></script>"), `${appDir} missing script tag`);

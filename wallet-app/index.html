@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaultFlow Desktop — Redesigned React/Electron Wallet, Multi-RPC &amp; 1inch Swap UX</title>
+  <style>
+    :root {
+      --bg: #070b14; --win: #0f172a; --card: #162033; --border: #26354d;
+      --text: #f8fafc; --muted: #94a3b8; --indigo: #6366f1; --cyan: #38bdf8; --ok: #10b981; --warn: #f59e0b; --err: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, var(--bg) 55%); color: var(--text); min-height: 100vh; padding: 24px; }
+    .window { max-width: 1180px; margin: 0 auto; background: var(--win); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.55); }
+    .titlebar { display: flex; justify-content: space-between; align-items: center; padding: 11px 18px; background: #090e1a; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+    .dots { display: flex; gap: 7px; align-items: center; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; }
+    .rpc-badge { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 99px; background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.35); color: var(--ok); font-weight: 700; font-size: 11.5px; }
+    .layout { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; padding: 22px; }
+    @media (max-width: 940px) { .layout { grid-template-columns: 1fr; } }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .net-worth { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0; }
+    .sub { color: var(--muted); font-size: 12.5px; }
+    .asset-list { display: flex; flex-direction: column; gap: 9px; margin-top: 16px; }
+    .asset-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 13px; background: #0c1322; border: 1px solid var(--border); border-radius: 10px; }
+    .rpc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .rpc-node { padding: 9px 10px; border-radius: 9px; background: #0b111e; border: 1px solid var(--border); font-size: 11.5px; }
+    .rpc-node.active { border-color: var(--ok); }
+    .rpc-node.tripped { border-color: var(--err); opacity: 0.72; }
+    label { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; margin: 10px 0 4px; }
+    input, select { width: 100%; background: #090e1a; color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; font-size: 13.5px; font-family: inherit; }
+    button, a.top-link { font-family: inherit; font-size: 12.5px; font-weight: 600; border-radius: 9px; padding: 8px 13px; cursor: pointer; border: 1px solid var(--border); background: #1e293b; color: var(--text); text-decoration: none; }
+    button.swap-btn { width: 100%; padding: 12px; font-size: 14px; font-weight: 700; background: linear-gradient(135deg, var(--indigo), var(--cyan)); color: #fff; border: none; margin-top: 14px; }
+    .route-box { margin-top: 12px; padding: 12px; border-radius: 10px; background: #0b111e; border: 1px solid var(--border); font-size: 12px; line-height: 1.55; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots">
+        <span class="dot" style="background:#ef4444"></span>
+        <span class="dot" style="background:#f59e0b"></span>
+        <span class="dot" style="background:#10b981"></span>
+        <strong style="margin-left:8px;">VaultFlow Desktop Wallet v3.0 (Electron Context-Isolated + Multi-RPC Quorum)</strong>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span class="rpc-badge" id="activeRpcBadge">● RPC: Alchemy Primary (24 ms • Head #21,490,812)</span>
+        <button id="simFailoverBtn">Simulate Primary RPC 429 Failover</button>
+        <a class="top-link" href="../">← All Apps</a>
+      </div>
+    </div>
+
+    <div class="layout">
+      <section class="panel">
+        <div class="sub">CONSOLIDATED PORTFOLIO • <code>0x71C9...4E92</code> (EVM Mainnet)</div>
+        <div class="net-worth" id="totalUsd">$18,426.50</div>
+        <div class="sub" style="color:var(--ok);">▲ +$412.80 (24h) • Zero stale-balance flicker via block-height quorum</div>
+
+        <div class="asset-list" id="assetList"></div>
+
+        <h3 style="font-size:13px;margin-top:18px;">Multi-RPC Failover &amp; Stale-Block Circuit Breaker</h3>
+        <div class="rpc-grid" id="rpcGrid"></div>
+      </section>
+
+      <section class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="font-size:15px;">1inch v6 DEX Aggregator + Binance Spot Cross-Check</h3>
+          <span class="sub">EIP-1559 Nonce #48</span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 125px;gap:8px;">
+          <div><label>You Pay</label><input id="payAmt" type="number" value="1.5" step="0.1" min="0.01" /></div>
+          <div><label>Asset</label><select id="payToken"><option value="ETH">ETH</option><option value="WBTC">WBTC</option></select></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 125px;gap:8px;">
+          <div><label>Estimated Receive (1inch Optimal Split)</label><input id="recvAmt" readonly /></div>
+          <div><label>Receive</label><select id="recvToken"><option value="USDC">USDC</option><option value="USDT">USDT</option></select></div>
+        </div>
+
+        <label>Max Slippage Guard</label>
+        <select id="slipSel">
+          <option value="10">0.10% (Strict Institutional)</option>
+          <option value="50" selected>0.50% (Recommended)</option>
+          <option value="100">1.00% (Volatile Market)</option>
+        </select>
+
+        <div class="route-box" id="routeDetails"></div>
+        <button class="swap-btn" id="execSwapBtn">Review &amp; Sign EIP-1559 Swap via Electron IPC</button>
+        <div class="sub" id="swapStatus" style="margin-top:10px;">Private keys remain isolated in Electron Main Process (`contextIsolation: true`).</div>
+      </section>
+    </div>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
