@@ -24,7 +24,7 @@ jobs:
         run: node --test backend/test_saas_api.mjs
 
       - name: Typecheck Frontend SDK (tsc --strict --noEmit)
-        run: npx --yes typescript@5.6.3 -p fastapi-ts/frontend/tsconfig.json
+        run: npx --yes --package=typescript@5.6.3 tsc -p fastapi-ts/frontend/tsconfig.json
 
       - name: Install FastAPI + HTTPX & Run Pytest Suite
         run: |
