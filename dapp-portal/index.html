@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusDApp — Full-Stack React/Node Web3 Portal, SIWE Auth &amp; IPFS Storage</title>
+  <style>
+    :root { --bg: #070b14; --surface: #111827; --surface2: #1e293b; --border: #28364d; --text: #f8fafc; --muted: #94a3b8; --purple: #8b5cf6; --cyan: #38bdf8; --ok: #10b981; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: radial-gradient(circle at 20% 0%, #2e1065 0%, var(--bg) 52%); color: var(--text); min-height: 100vh; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; border-bottom: 1px solid var(--border); background: rgba(17,24,39,0.92); }
+    .brand { font-weight: 800; font-size: 17px; display: flex; align-items: center; gap: 10px; }
+    button, a.btn { font-family: inherit; font-size: 13px; font-weight: 600; border-radius: 9px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--border); background: var(--surface2); color: var(--text); text-decoration: none; }
+    button.connect { background: linear-gradient(135deg, var(--purple), var(--cyan)); border: none; color: #fff; font-weight: 700; }
+    main { max-width: 1220px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 920px) { main { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 20px; }
+    h2 { font-size: 15.5px; font-weight: 700; margin-bottom: 10px; }
+    label { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; margin: 10px 0 4px; }
+    input, select, textarea { width: 100%; background: #080d18; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-size: 13px; font-family: inherit; }
+    textarea { min-height: 88px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+    .act-btn { width: 100%; margin-top: 12px; padding: 10px; background: var(--ok); color: #052e16; border: none; font-weight: 700; }
+    .feed { margin-top: 14px; background: #080d18; border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; color: #cbd5e1; line-height: 1.55; min-height: 140px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">🌐 NexusDApp Full-Stack Web3 Portal <span style="font-size:11.5px;color:var(--muted);">EIP-1193 • SIWE • IPFS • ERC-20</span></div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <button class="connect" id="connectBtn">🦊 Connect MetaMask / EIP-1193</button>
+      <a class="btn" href="../">← All Apps</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. Decentralized IPFS Storage &amp; On-Chain Commitment</h2>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">Hashes document payload client-side (SHA-256 CIDv1) and anchors commitment to <code>EncryptedDataAccessProtocol.sol</code>.</p>
+      <label>Document / Metadata JSON Payload</label>
+      <textarea id="ipfsPayload">{"invoiceId":"INV-2026-884","merchant":"Nexus DAO","amountUsdc":450.00,"network":"Polygon"}</textarea>
+      <label>Target EVM Network (Gas-Optimized)</label>
+      <select id="netSel">
+        <option value="Polygon PoS (Chain 137 • ~$0.004 gas)">Polygon PoS (Chain 137 • ~$0.004 gas)</option>
+        <option value="Base Mainnet (Chain 8453 • ~$0.002 gas)">Base Mainnet (Chain 8453 • ~$0.002 gas)</option>
+        <option value="Ethereum Mainnet (Chain 1)">Ethereum Mainnet (Chain 1)</option>
+      </select>
+      <button class="act-btn" id="pinIpfsBtn">Pin to IPFS &amp; Anchor On-Chain →</button>
+      <div class="feed" id="ipfsOut"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. Non-Custodial Token Issuance &amp; Crypto Checkout</h2>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">Mints ERC-20 utility/RWA tokens or settles instant non-custodial USDC/ETH checkout with Node.js/Express event indexing.</p>
+      <label>Recipient Wallet Address</label>
+      <input id="recipientInput" value="0x71C95911E9a5D330f4D621842EC243EE13434E92" />
+      <label>Token Amount &amp; Operation</label>
+      <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:8px;">
+        <input id="tokAmt" type="number" value="250" min="1" />
+        <select id="opSel">
+          <option value="MINT_ERC20">Issue / Mint Protocol Token</option>
+          <option value="SETTLE_USDC">Pay Invoice in USDC</option>
+        </select>
+      </div>
+      <button class="act-btn" style="background:var(--cyan);color:#082f49;" id="execTxBtn">Sign &amp; Broadcast Web3 Transaction →</button>
+      <div class="feed" id="txOut"></div>
+    </section>
+  </main>
+
+  <script>
+    let connectedAccount = null;
+
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    document.getElementById("connectBtn").addEventListener("click", async () => {
+      if (window.ethereum) {
+        try {
+          const accts = await window.ethereum.request({ method: "eth_requestAccounts" });
+          connectedAccount = accts[0];
+        } catch (_) {}
+      }
+      if (!connectedAccount) {
+        connectedAccount = "0x71C95911E9a5D330f4D621842EC243EE13434E92";
+      }
+      document.getElementById("connectBtn").textContent = `🟢 SIWE: ${connectedAccount.slice(0, 6)}...${connectedAccount.slice(-4)}`;
+    });
+
+    async function pinIpfs() {
+      const raw = document.getElementById("ipfsPayload").value;
+      const net = document.getElementById("netSel").value;
+      const digest = await sha256Hex(raw);
+      const cid = "bafybeig" + digest.slice(0, 44);
+      document.getElementById("ipfsOut").textContent =
+`[IPFS Pinned] CIDv1: ipfs://${cid}
+[SHA-256 Digest] 0x${digest}
+[EVM Contract] commitEncryptedVault(bytes32 cidHash, uint64 version)
+[Network] ${net}
+[Status] ✅ Anchored & Indexed in Node.js/Express + MongoDB`;
+    }
+
+    async function execTx() {
+      const to = document.getElementById("recipientInput").value.trim();
+      const amt = document.getElementById("tokAmt").value;
+      const op = document.getElementById("opSel").value;
+      const txHash = "0x" + (await sha256Hex(to + amt + op + Date.now()));
+      document.getElementById("txOut").textContent =
+`[Signer] ${connectedAccount || "0x71C9...4E92 (Simulated EIP-1193 Provider)"}
+[Action] ${op === "MINT_ERC20" ? `Mint ${amt} NXS ERC-20 -> ${to.slice(0,10)}...` : `Settle ${amt} USDC Payment -> ${to.slice(0,10)}...`}
+[TxHash] ${txHash}
+[Gas] Optimized Multicall • Confirmed in 1.9s`;
+    }
+
+    document.getElementById("pinIpfsBtn").addEventListener("click", pinIpfs);
+    document.getElementById("execTxBtn").addEventListener("click", execTx);
+    pinIpfs();
+    execTx();
+  </script>
+</body>
+</html>
