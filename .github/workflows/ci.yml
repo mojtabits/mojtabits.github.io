@@ -1,0 +1,20 @@
+name: SaaS Web Suite & Node.js API CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-saas-suite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run Node.js SaaS API & Bundle Verification Tests
+        run: node --test backend/test_saas_api.mjs

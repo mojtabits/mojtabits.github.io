@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScrapeForge Studio — Visual CSS Extraction &amp; Playwright Codegen SaaS</title>
+  <meta name="description" content="Build, test, and schedule structured web-scraping pipelines with live DOM CSS selector evaluation, JSONL export, and Node.js Playwright code generation." />
+  <style>
+    :root {
+      --bg: #090d16; --surface: #111827; --surface2: #1f2937; --border: #2d3748;
+      --text: #f9fafb; --muted: #9ca3af; --accent: #a78bfa; --cyan: #38bdf8; --ok: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    header {
+      display: flex; justify-content: space-between; align-items: center; padding: 14px 24px;
+      border-bottom: 1px solid var(--border); background: rgba(17,24,39,0.94);
+    }
+    .brand { font-weight: 800; font-size: 17px; display: flex; align-items: center; gap: 9px; }
+    .spark { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+    button, .btn-link {
+      font-family: inherit; font-size: 13px; font-weight: 600; border-radius: 8px; cursor: pointer;
+      padding: 8px 13px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); text-decoration: none;
+    }
+    .primary { background: var(--accent); color: #1e1b4b; border: none; }
+    main { max-width: 1280px; margin: 0 auto; padding: 22px; display: grid; grid-template-columns: 450px 1fr; gap: 20px; }
+    @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    h2 { font-size: 14.5px; font-weight: 700; margin-bottom: 11px; }
+    label { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; margin: 9px 0 4px; }
+    input, textarea, select {
+      width: 100%; background: #070b13; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: 12.5px; font-family: inherit;
+    }
+    textarea { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; min-height: 210px; }
+    .rule-grid { display: grid; grid-template-columns: 1fr 1.3fr 95px; gap: 6px; margin-top: 6px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12.5px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; background: #0c1220; }
+    pre {
+      background: #070b13; border: 1px solid var(--border); border-radius: 10px;
+      padding: 13px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #e2e8f0;
+    }
+    .meta-strip { display: flex; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+    .meta-strip strong { color: var(--ok); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="spark"></span> ScrapeForge Studio <span style="font-size:11.5px;color:var(--muted);font-weight:500;">DOM &amp; Playwright Pipeline Builder</span></div>
+    <div style="display:flex;gap:10px;">
+      <a class="btn-link" href="../">← All SaaS Apps</a>
+      <button id="downloadJsonlBtn">Export JSONL</button>
+      <button class="primary" id="runExtractBtn">Run Live Extraction</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. Extraction Schema &amp; Schedule</h2>
+      <label>Item Container CSS Selector</label>
+      <input id="itemSelector" value=".product-card" />
+
+      <label>Field Mapping Rules (Field Name / CSS Selector / Attribute)</label>
+      <div class="rule-grid">
+        <input id="f1Name" value="title" /><input id="f1Sel" value=".item-title" /><input id="f1Attr" value="text" />
+        <input id="f2Name" value="price_usd" /><input id="f2Sel" value=".price" /><input id="f2Attr" value="data-usd" />
+        <input id="f3Name" value="sku_url" /><input id="f3Sel" value="a.buy-link" /><input id="f3Attr" value="href" />
+        <input id="f4Name" value="stock" /><input id="f4Sel" value=".badge" /><input id="f4Attr" value="text" />
+      </div>
+
+      <label>Cron Schedule &amp; Webhook Target</label>
+      <div style="display:grid;grid-template-columns:130px 1fr;gap:8px;">
+        <select id="cronSel">
+          <option value="*/15 * * * *">Every 15m</option>
+          <option value="0 * * * *">Hourly</option>
+          <option value="0 6 * * *">Daily 06:00 UTC</option>
+        </select>
+        <input id="webhookUrl" value="https://api.client-saas.io/v1/ingest/listings" />
+      </div>
+
+      <label>Target HTML Snapshot (Editable Sandbox)</label>
+      <textarea id="sandboxHtml"></textarea>
+    </section>
+
+    <section class="card">
+      <h2>2. Extracted Structured Records</h2>
+      <div class="meta-strip">
+        <span>Matched Containers: <strong id="matchCount">0</strong></span>
+        <span>Deduplicated Rows: <strong id="dedupCount">0</strong></span>
+        <span>Engine: <strong>Native CSS DOM Selector</strong></span>
+      </div>
+      <div style="overflow-x:auto;margin-bottom:18px;">
+        <table id="resultTable"></table>
+      </div>
+
+      <h2>3. Auto-Generated Production Node.js (Playwright + Retry + Webhook) Worker</h2>
+      <pre id="codegenOut"></pre>
+    </section>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>

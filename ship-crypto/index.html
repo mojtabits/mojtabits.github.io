@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShipChain SaaS — Crypto-Funded Carrier Rate &amp; Instant Label Platform</title>
+  <meta name="description" content="Self-serve shipping label SaaS with non-custodial USDT/USDC wallet top-ups, dimensional weight carrier quotes, and printable SVG barcode labels." />
+  <style>
+    :root {
+      --bg: #090d16; --surface: #111827; --surface2: #1e293b; --border: #2a3649;
+      --text: #f8fafc; --muted: #94a3b8; --emerald: #10b981; --sky: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    header {
+      display: flex; justify-content: space-between; align-items: center; padding: 14px 24px;
+      border-bottom: 1px solid var(--border); background: rgba(17,24,39,0.95);
+    }
+    .brand { font-weight: 800; font-size: 17px; display: flex; align-items: center; gap: 9px; }
+    .wallet-pill {
+      background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.4);
+      color: var(--emerald); padding: 6px 13px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    }
+    button, .btn-link {
+      font-family: inherit; font-size: 13px; font-weight: 600; border-radius: 8px; cursor: pointer;
+      padding: 8px 14px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); text-decoration: none;
+    }
+    .primary { background: var(--emerald); color: #052e16; border: none; }
+    main { max-width: 1260px; margin: 0 auto; padding: 22px; display: grid; grid-template-columns: 440px 1fr; gap: 20px; }
+    @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    h2 { font-size: 14.5px; font-weight: 700; margin-bottom: 10px; }
+    label { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; margin: 8px 0 4px; }
+    input, select {
+      width: 100%; background: #070b13; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: 13px; font-family: inherit;
+    }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .rate-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 14px; }
+    .rate-opt {
+      display: flex; justify-content: space-between; align-items: center; padding: 10px 12px;
+      border-radius: 9px; border: 1px solid var(--border); background: #0c1322; cursor: pointer; font-size: 13px;
+    }
+    .rate-opt.active { border-color: var(--emerald); background: rgba(16,185,129,0.08); }
+    .label-sheet {
+      background: #ffffff; color: #0f172a; border-radius: 10px; padding: 20px;
+      max-width: 460px; border: 2px solid #0f172a; font-family: "Arial Narrow", Arial, sans-serif;
+    }
+    .lbl-top { display: flex; justify-content: space-between; border-bottom: 3px solid #0f172a; padding-bottom: 8px; margin-bottom: 10px; }
+    .lbl-addr { font-size: 13px; line-height: 1.4; margin-bottom: 12px; }
+    .tx-log { margin-top: 16px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">📦 ShipChain Logistics SaaS</div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <span class="wallet-pill">USDT Credit: $<span id="balVal">45.00</span></span>
+      <button id="topupBtn">+ Top Up $25 USDT</button>
+      <a class="btn-link" href="../">← All SaaS Apps</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. Parcel &amp; Destination Details</h2>
+      <div class="row2">
+        <div><label>Sender Name &amp; Origin ZIP</label><input id="fromInput" value="Acme Warehouse • 90012 CA" /></div>
+        <div><label>Recipient &amp; Dest ZIP</label><input id="toInput" value="Alex Rivera • 10001 NY" /></div>
+      </div>
+
+      <label>Weight (oz) &amp; Box Dimensions L × W × H (in)</label>
+      <div class="row4">
+        <input id="wtOz" type="number" value="28" min="1" />
+        <input id="dimL" type="number" value="12" min="1" />
+        <input id="dimW" type="number" value="9" min="1" />
+        <input id="dimH" type="number" value="5" min="1" />
+      </div>
+
+      <h2 style="margin-top:16px;">2. Live Dimensional-Weight Carrier Quotes</h2>
+      <div class="rate-list" id="rateList"></div>
+      <button class="primary" style="width:100%;padding:10px;" id="buyLabelBtn">Purchase Label from USDT Balance</button>
+      <div class="tx-log" id="txStatus">Ready — select a carrier tier and purchase an instant printable label.</div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2>3. Generated Thermal Label (4×6 Ready)</h2>
+        <button id="downloadSvgBtn">Download Label SVG</button>
+      </div>
+      <div class="label-sheet" id="labelPreview"></div>
+    </section>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>

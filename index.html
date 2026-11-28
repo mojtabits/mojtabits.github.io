@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mojtaba Ghadimi — Production SaaS &amp; Web3 Engineering Suite</title>
+  <meta name="description" content="Live SaaS applications engineered by Mojtaba Ghadimi (@mojtabits): SEOPulse AI, ScrapeForge Automation Studio, and ShipChain Crypto Logistics." />
+  <style>
+    :root {
+      --bg: #090d16;
+      --panel: #111827;
+      --border: #1f2937;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --accent2: #818cf8;
+      --ok: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 15% 0%, #172554 0%, var(--bg) 48%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+      padding: 48px 20px;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent); font-size: 12.5px; font-weight: 600;
+    }
+    h1 { font-size: clamp(28px, 4vw, 42px); font-weight: 800; letter-spacing: -0.03em; margin-top: 16px; }
+    p.sub { color: var(--muted); max-width: 680px; margin-top: 10px; font-size: 16px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 20px; margin-top: 36px;
+    }
+    .card {
+      background: rgba(17, 24, 39, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: rgba(56, 189, 248, 0.55); }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 18px; }
+    .tag {
+      font-size: 11.5px; padding: 3px 9px; border-radius: 6px;
+      background: #1e293b; color: #cbd5e1; font-weight: 600;
+    }
+    .card h2 { font-size: 20px; font-weight: 700; margin-top: 6px; }
+    .card p { color: var(--muted); font-size: 14px; margin-top: 8px; }
+    .status { font-size: 12px; color: var(--ok); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      text-decoration: none; font-weight: 600; font-size: 14px;
+      padding: 10px 16px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #090d16;
+    }
+    footer { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13.5px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">Live Production SaaS Demos • Engineered by Mojtaba Ghadimi</span>
+    <h1>Full-Stack SaaS, AI Automation &amp; Web3 Applications</h1>
+    <p class="sub">Interactive web applications built for fast startup iteration—combining React/Next.js UI patterns, Node.js &amp; Python APIs, DOM scraping engines, SEO structured-data auditing, and non-custodial crypto billing.</p>
+
+    <div class="grid">
+      <article class="card">
+        <div>
+          <div class="status">● Live SaaS App 01</div>
+          <h2>SEOPulse AI</h2>
+          <p>Technical SEO auditor, JSON-LD structured-data validator, live Google SERP / OpenGraph social card simulator, and AI content-brief generator.</p>
+          <div class="tag-row">
+            <span class="tag">Technical SEO</span>
+            <span class="tag">JSON-LD Schema</span>
+            <span class="tag">AI Content Briefs</span>
+            <span class="tag">SERP Preview</span>
+          </div>
+        </div>
+        <a class="btn" href="./seo-pulse/">Launch SEOPulse AI →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="status">● Live SaaS App 02</div>
+          <h2>ScrapeForge Studio</h2>
+          <p>Interactive CSS-selector web extraction workbench with live DOM sandbox testing, deduplication rules, webhook scheduling, and Playwright/Node.js code export.</p>
+          <div class="tag-row">
+            <span class="tag">Web Scraping</span>
+            <span class="tag">Node.js Playwright</span>
+            <span class="tag">REST Webhooks</span>
+            <span class="tag">JSONL / CSV</span>
+          </div>
+        </div>
+        <a class="btn" href="./scrape-forge/">Launch ScrapeForge Studio →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="status">● Live SaaS App 03</div>
+          <h2>ShipChain Logistics</h2>
+          <p>Self-serve shipping label &amp; carrier rate SaaS featuring instant USDT/USDC wallet top-ups, idempotent tx-hash verification, and printable Code-128 SVG labels.</p>
+          <div class="tag-row">
+            <span class="tag">Crypto Payments</span>
+            <span class="tag">Carrier Rate API</span>
+            <span class="tag">SVG Barcode Labels</span>
+            <span class="tag">Full-Stack MVP</span>
+          </div>
+        </div>
+        <a class="btn" href="./ship-crypto/">Launch ShipChain SaaS →</a>
+      </article>
+    </div>
+
+    <footer>
+      <div>Built by <strong>Mojtaba Ghadimi</strong> (<a href="https://github.com/mojtabits">github.com/mojtabits</a>)</div>
+      <div>Backend API &amp; Automated CI Suite included in repository source</div>
+    </footer>
+  </div>
+</body>
+</html>
