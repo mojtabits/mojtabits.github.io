@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 import { evaluateHtmlSeo, calculateCarrierQuotes, CryptoBillingLedger } from "./saas_api_server.mjs";
+import { verifyTelegramWebAppInitData, P2EQuestEngine } from "./p2e_quest_engine.mjs";
 
 test("SEO audit engine scores structured HTML accurately", () => {
   const html = `<html><head><title>Automated Cloud Cost Optimization Platform | Acme</title>
@@ -60,4 +62,28 @@ test("All 3 live SaaS web application bundles exist and contain valid entrypoint
     assert.ok(html.includes("<script src=\"./app.js\"></script>"), `${appDir} missing script tag`);
     assert.ok(js.length > 1500, `${appDir}/app.js unexpectedly small`);
   }
+});
+
+test("Telegram P2E initData HMAC-SHA256 anti-cheat & viral referral quest rewards work deterministically", () => {
+  const token = "123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11";
+  const checkStr = "auth_date=1730000000\nquery_id=AAHdF6IQAAAAAN0XohDhrOrc\nuser={\"id\":99102}";
+  const secret = crypto.createHmac("sha256", "WebAppData").update(token).digest();
+  const validHash = crypto.createHmac("sha256", secret).update(checkStr).digest("hex");
+  const initData = `query_id=AAHdF6IQAAAAAN0XohDhrOrc&user=${encodeURIComponent('{"id":99102}')}&auth_date=1730000000&hash=${validHash}`;
+
+  assert.equal(verifyTelegramWebAppInitData(initData, token), true);
+  assert.equal(verifyTelegramWebAppInitData(initData, "wrong_token"), false);
+
+  const engine = new P2EQuestEngine();
+  engine.registerUser("inviter_1");
+  engine.registerUser("player_2", "inviter_1");
+  engine.upsertQuest("q_daily_x", "Follow Official X Channel", 200);
+
+  const claim1 = engine.completeQuest("player_2", "q_daily_x");
+  assert.equal(claim1.status, "CLAIMED");
+  assert.equal(claim1.totalPoints, 300); // 100 signup + 200 quest
+  assert.equal(engine.users.get("inviter_1").points, 130); // 100 + 15% (30) referral bonus
+
+  const dup = engine.completeQuest("player_2", "q_daily_x");
+  assert.equal(dup.status, "ALREADY_CLAIMED");
 });

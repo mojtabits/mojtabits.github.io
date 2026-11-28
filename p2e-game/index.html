@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuestVerse P2E — Playable Telegram Bot/Mini-App MVP + Live Admin Dashboard</title>
+  <style>
+    :root { --bg: #070b14; --phone: #0f172a; --card: #172238; --border: #283a57; --text: #f8fafc; --muted: #94a3b8; --gold: #fbbf24; --purple: #a855f7; --cyan: #38bdf8; --ok: #10b981; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: radial-gradient(circle at 25% 0%, #3b0764 0%, var(--bg) 55%); color: var(--text); min-height: 100vh; padding: 24px 16px; }
+    .wrap { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 410px 1fr; gap: 24px; align-items: start; }
+    @media (max-width: 920px) { .wrap { grid-template-columns: 1fr; } }
+    .phone { background: var(--phone); border: 2px solid var(--border); border-radius: 28px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.6); }
+    .tg-top { background: #131c31; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+    .hero { background: linear-gradient(135deg, #4c1d95, #0f172a); padding: 18px; text-align: center; border-bottom: 1px solid var(--border); }
+    .pts { font-size: 34px; font-weight: 900; color: var(--gold); letter-spacing: -0.02em; margin: 4px 0; }
+    .streak { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: rgba(251,191,36,0.16); color: var(--gold); }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: #0b1120; border-bottom: 1px solid var(--border); }
+    .tabs button { background: none; border: none; color: var(--muted); padding: 11px; font-weight: 700; font-size: 12.5px; cursor: pointer; border-bottom: 2px solid transparent; }
+    .tabs button.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+    .body-pane { padding: 14px; min-height: 330px; display: flex; flex-direction: column; gap: 9px; }
+    .q-row { display: flex; justify-content: space-between; align-items: center; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; font-size: 13px; }
+    .claim-btn { background: var(--ok); color: #052e16; border: none; border-radius: 8px; padding: 7px 12px; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .claim-btn.done { background: #1e293b; color: var(--muted); cursor: default; }
+    .admin { background: #111827; border: 1px solid var(--border); border-radius: 18px; padding: 22px; }
+    .admin h2 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+    label { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; margin: 10px 0 4px; }
+    input, select { width: 100%; background: #070b14; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-size: 13px; font-family: inherit; }
+    .pub-btn { margin-top: 12px; background: linear-gradient(135deg, var(--purple), var(--cyan)); color: #fff; border: none; border-radius: 9px; padding: 10px 16px; font-weight: 700; cursor: pointer; width: 100%; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 12.5px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="phone">
+      <div class="tg-top">
+        <div>
+          <div style="font-weight:800;font-size:14.5px;">🎮 QuestVerse P2E Bot</div>
+          <div style="font-size:11px;color:var(--ok);">● Verified Telegram ID #884920</div>
+        </div>
+        <span style="font-size:11.5px;background:#1e293b;padding:4px 9px;border-radius:7px;" id="walletBadge">🔗 TON/EVM Linked</span>
+      </div>
+
+      <div class="hero">
+        <span class="streak">🔥 5-Day Streak • 1.4x Quest Multiplier</span>
+        <div class="pts"><span id="ptsVal">1,450</span> $QVXP</div>
+        <div style="font-size:12px;color:var(--muted);">Global Rank: <strong style="color:#fff" id="rankVal">#4</strong> • Referrals: 6 (+15% Bonus)</div>
+      </div>
+
+      <div class="tabs">
+        <button class="active" data-tab="quests">🎯 Quests</button>
+        <button data-tab="leaders">🏆 Leaderboard</button>
+        <button data-tab="invite">🚀 Invite (+15%)</button>
+      </div>
+
+      <div class="body-pane" id="tabContent"></div>
+    </div>
+
+    <section class="admin">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2>🛠 Live MVP Admin Dashboard (Manage Quests &amp; Users)</h2>
+        <a href="../" style="color:var(--cyan);font-size:12.5px;text-decoration:none;font-weight:600;">← All Apps</a>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Publish a new quest below and watch it appear instantly inside the player's Telegram bot on the left.</p>
+
+      <div style="display:grid;grid-template-columns:1.6fr 120px 140px;gap:8px;">
+        <div><label>Quest Title</label><input id="newQTitle" value="Retweet Launch Trailer on X" /></div>
+        <div><label>Base $QVXP</label><input id="newQPts" type="number" value="350" min="10" /></div>
+        <div><label>Type</label><select id="newQCat"><option>Social</option><option>Daily Check-In</option><option>On-Chain</option></select></div>
+      </div>
+      <button class="pub-btn" id="addQuestBtn">+ Publish Live Quest to Telegram Bot</button>
+
+      <h2 style="margin-top:22px;font-size:15px;">Registered Players &amp; Token Allocation Snapshot</h2>
+      <table id="adminUsersTable"></table>
+    </section>
+  </div>
+
+  <script>
+    let playerPoints = 1450;
+    let activeTab = "quests";
+    const quests = [
+      { id: "q1", title: "Daily Energy Check-In", cat: "Daily", pts: 200, claimed: false },
+      { id: "q2", title: "Join Official Telegram Announcement Channel", cat: "Social", pts: 300, claimed: false },
+      { id: "q3", title: "Connect Non-Custodial TON / EVM Wallet", cat: "On-Chain", pts: 500, claimed: true }
+    ];
+    const competitors = [
+      { name: "@crypto_nova", wallet: "0x91A...44F", pts: 2420 },
+      { name: "@ton_raider", wallet: "UQ8k...91p", pts: 1980 },
+      { name: "@pixel_whale", wallet: "0x34B...18C", pts: 1710 }
+    ];
+
+    function getStandings() {
+      const all = [...competitors, { name: "@you (Player #884920)", wallet: "0x71C...E92", pts: playerPoints, me: true }];
+      return all.sort((a, b) => b.pts - a.pts);
+    }
+
+    function render() {
+      document.getElementById("ptsVal").textContent = playerPoints.toLocaleString();
+      const standings = getStandings();
+      const myRank = standings.findIndex(s => s.me) + 1;
+      document.getElementById("rankVal").textContent = "#" + myRank;
+
+      const pane = document.getElementById("tabContent");
+      if (activeTab === "quests") {
+        pane.innerHTML = quests.map(q => `
+          <div class="q-row">
+            <div>
+              <div style="font-weight:700">${q.title}</div>
+              <div style="font-size:11.5px;color:var(--gold)">+${Math.round(q.pts * 1.4)} $QVXP (w/ 1.4x streak) • ${q.cat}</div>
+            </div>
+            <button class="claim-btn ${q.claimed ? "done" : ""}" data-qid="${q.id}">
+              ${q.claimed ? "✓ Claimed" : "Complete"}
+            </button>
+          </div>
+        `).join("");
+
+        pane.querySelectorAll(".claim-btn:not(.done)").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const q = quests.find(x => x.id === btn.dataset.qid);
+            if (!q || q.claimed) return;
+            q.claimed = true;
+            playerPoints += Math.round(q.pts * 1.4);
+            render();
+          });
+        });
+      } else if (activeTab === "leaders") {
+        pane.innerHTML = standings.map((s, idx) => `
+          <div class="q-row" style="${s.me ? "border-color:var(--cyan);background:#172554;" : ""}">
+            <div><strong>#${idx + 1} ${s.name}</strong><div style="font-size:11px;color:var(--muted)">${s.wallet}</div></div>
+            <div style="font-weight:800;color:var(--gold)">${s.pts.toLocaleString()} $QVXP</div>
+          </div>
+        `).join("");
+      } else {
+        pane.innerHTML = `
+          <div class="q-row" style="flex-direction:column;align-items:flex-start;gap:8px;">
+            <strong>Viral 2-Tier Referral Link</strong>
+            <p style="font-size:12px;color:var(--muted)">Earn 15% of every quest completed by friends you invite—plus +250 $QVXP instant signup bonus.</p>
+            <input readonly value="https://t.me/QuestVerseP2E_bot?start=ref_884920" />
+          </div>`;
+      }
+
+      document.getElementById("adminUsersTable").innerHTML = `
+        <thead><tr><th>Rank</th><th>Telegram Handle</th><th>Linked Wallet</th><th>$QVXP Points</th><th>HMAC Anti-Sybil</th></tr></thead>
+        <tbody>${standings.map((s, i) => `
+          <tr><td>#${i + 1}</td><td>${s.name}</td><td><code>${s.wallet}</code></td><td><strong>${s.pts.toLocaleString()}</strong></td><td style="color:var(--ok)">Verified</td></tr>
+        `).join("")}</tbody>`;
+    }
+
+    document.querySelectorAll(".tabs button").forEach(b => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        activeTab = b.dataset.tab;
+        render();
+      });
+    });
+
+    document.getElementById("addQuestBtn").addEventListener("click", () => {
+      const t = document.getElementById("newQTitle").value.trim();
+      const p = Math.max(10, Number(document.getElementById("newQPts").value) || 100);
+      const c = document.getElementById("newQCat").value;
+      if (!t) return;
+      quests.unshift({ id: "q_" + Date.now(), title: t, cat: c, pts: p, claimed: false });
+      activeTab = "quests";
+      document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("active", x.dataset.tab === "quests"));
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
