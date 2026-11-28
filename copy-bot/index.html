@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlphaMirror Bot — Solana &amp; BNB Telegram Copy-Trading Simulator (/start)</title>
+  <style>
+    :root { --bg: #0b141a; --tg-bg: #0e1621; --msg: #182533; --btn: #2b5278; --btn-hover: #356491; --text: #f5f5f5; --muted: #8a9aa9; --ok: #34d399; --warn: #fbbf24; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: radial-gradient(circle at 50% 0%, #172554 0%, #070b12 65%); color: var(--text); min-height: 100vh; padding: 24px 14px; display: flex; justify-content: center; align-items: flex-start; gap: 26px; flex-wrap: wrap; }
+    .phone { width: 410px; background: var(--tg-bg); border: 2px solid #243447; border-radius: 26px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.65); }
+    .tg-head { background: #17212b; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #222e3a; }
+    .tg-title { font-weight: 700; font-size: 15px; }
+    .tg-sub { font-size: 11.5px; color: var(--ok); }
+    .chat-area { padding: 14px; min-height: 490px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }
+    .bubble { background: var(--msg); border-radius: 14px 14px 14px 4px; padding: 12px 14px; font-size: 13px; line-height: 1.5; white-space: pre-line; border: 1px solid #223346; }
+    .kb { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .kb button { background: var(--btn); color: #fff; border: none; border-radius: 8px; padding: 9px 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background 0.14s; }
+    .kb button:hover { background: var(--btn-hover); }
+    .kb button.wide { grid-column: span 2; }
+    .side { max-width: 480px; background: #111827; border: 1px solid #263449; border-radius: 18px; padding: 22px; }
+    .side h1 { font-size: 21px; font-weight: 800; margin-bottom: 8px; }
+    .side p { color: var(--muted); font-size: 13.5px; line-height: 1.55; margin-bottom: 14px; }
+    .log { background: #070b13; border: 1px solid #223044; border-radius: 10px; padding: 12px; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; line-height: 1.55; color: #cbd5e1; max-height: 310px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="tg-head">
+      <div>
+        <div class="tg-title">🤖 AlphaMirror SOL + BNB Bot</div>
+        <div class="tg-sub">● bot online • zero-code /start control</div>
+      </div>
+      <span style="font-size:11px;color:var(--muted);">AES-256-GCM</span>
+    </div>
+    <div class="chat-area">
+      <div class="bubble" id="botScreen"></div>
+      <div class="kb">
+        <button id="btnWallets">👛 Dual Wallets (SOL/BNB)</button>
+        <button id="btnWhales">🐋 Smart Whales (80%+)</button>
+        <button id="btnRisk">🛡 Stop-Loss &amp; Anti-Rug</button>
+        <button id="btnToggle">▶️ Toggle Auto-Copy</button>
+        <button class="wide" id="btnSimTrade">⚡ Simulate Whale Meme-Coin Buy + Anti-Honeypot Check</button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="side">
+    <h1>Zero-Code Telegram Copy-Trading Bot</h1>
+    <p>Interactive preview of the exact mobile Telegram button workflow (`/start`) backed by local `AES-256-GCM` key encryption, 80%+ win-rate whale scoring, and pre-trade Solana Mint/Freeze + BNB Honeypot simulation.</p>
+    <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:var(--ok);">LIVE EXECUTION &amp; ANTI-RUG FEED</div>
+    <div class="log" id="feedLog"></div>
+  </aside>
+
+  <script>
+    let autoCopyOn = true;
+    let copyPct = 15;
+    let stopLossPct = 25;
+    const screen = document.getElementById("botScreen");
+    const feed = document.getElementById("feedLog");
+
+    function pushLog(line) {
+      const ts = new Date().toISOString().slice(11, 19);
+      feed.innerHTML = `[${ts}] ${line}\n` + feed.innerHTML;
+    }
+
+    function showHome() {
+      screen.textContent =
+`👋 Welcome to AlphaMirror Copy-Bot (/start)
+Status: ${autoCopyOn ? "🟢 AUTO-COPY ACTIVE" : "⏸ PAUSED"}
+
+🔹 Solana Wallet (Encrypted): 7xKp...9mQa (14.20 SOL)
+🔸 BNB Wallet (Encrypted): 0x8F1c...39B2 (3.85 BNB)
+
+📊 Trade Size: ${copyPct}% of wallet | Stop-Loss: -${stopLossPct}%
+🛡 Anti-Rug: Mint/Freeze Check + Sell-Tax Simulation ON
+🐋 Tracked 80%+ Whales: 4 active`;
+    }
+
+    document.getElementById("btnWallets").addEventListener("click", () => {
+      screen.textContent =
+`🔐 Dual Locally-Encrypted Wallets (AES-256-GCM + scrypt)
+
+• Solana (Raydium / Pump.fun / Jupiter v6):
+  Addr: 7xKp91vL...9mQa | Bal: 14.20 SOL ($2,698)
+• BNB Chain (PancakeSwap v2/v3):
+  Addr: 0x8F1c44...39B2 | Bal: 3.85 BNB ($2,464)
+
+Keys never leave your encrypted local vault.`;
+      pushLog("Vault check OK: AES-256-GCM integrity tag verified.");
+    });
+
+    document.getElementById("btnWhales").addEventListener("click", () => {
+      screen.textContent =
+`🐋 Auto-Discovered High-PnL Whales (Win Rate >= 80%)
+
+1. SolWhale_A9 (SOL) — Win: 86.4% | 7d PnL: +$48,200 | Score: 96/100 ✅
+2. BnbSniper_77 (BNB) — Win: 82.1% | 7d PnL: +$19,450 | Score: 89/100 ✅
+3. PumpAlpha_04 (SOL) — Win: 84.0% | 7d PnL: +$31,900 | Score: 93/100 ✅`;
+      pushLog("Whale scorer refreshed: 3 wallets above 80% win-rate threshold.");
+    });
+
+    document.getElementById("btnRisk").addEventListener("click", () => {
+      copyPct = copyPct === 15 ? 10 : 15;
+      screen.textContent =
+`🛡 Risk, Slippage & Safety Guardrails
+
+• Allocation per Trade: ${copyPct}% (updated)
+• Auto Stop-Loss: -${stopLossPct}% | Daily Cap: 4.0 SOL / 1.5 BNB
+• Solana Guard: Rejects active MintAuthority / FreezeAuthority
+• BNB Guard: Simulates buy+sell callStatic; blocks >10% tax honeypots`;
+      pushLog(`Updated allocation to ${copyPct}% per whale entry.`);
+    });
+
+    document.getElementById("btnToggle").addEventListener("click", () => {
+      autoCopyOn = !autoCopyOn;
+      showHome();
+      pushLog(`Engine state switched to ${autoCopyOn ? "ACTIVE" : "PAUSED"}.`);
+    });
+
+    document.getElementById("btnSimTrade").addEventListener("click", () => {
+      pushLog("Detected SolWhale_A9 buy: 18.0 SOL -> $BONKAI on Raydium...");
+      pushLog("Pre-check PASS: MintAuth=null, FreezeAuth=null, Top10=28%, SellTax=0%.");
+      pushLog(`Copied ${copyPct}% (2.13 SOL) via Jupiter v6 w/ Jito priority tip (380ms).`);
+      screen.textContent =
+`✅ Auto-Copy Trade Executed (Solana)
+
+🐋 Trigger: SolWhale_A9 (86.4% Win Rate)
+🪙 Token: $BONKAI • Anti-Rug Score: PASS (0% Tax)
+💰 Bought: 2.13 SOL (${copyPct}% size) • Slippage: 1.8%
+🎯 Auto Stop-Loss armed at -${stopLossPct}%`;
+    });
+
+    showHome();
+    pushLog("Telegram /start controller initialized.");
+  </script>
+</body>
+</html>
