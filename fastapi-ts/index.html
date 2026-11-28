@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseAPI — Python FastAPI + Strict TypeScript Interactive Workbench</title>
+  <style>
+    :root { --bg: #090d16; --surface: #111827; --border: #263244; --text: #f8fafc; --muted: #94a3b8; --teal: #14b8a6; --blue: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; border-bottom: 1px solid var(--border); background: rgba(17,24,39,0.95); }
+    .brand { font-weight: 800; font-size: 17px; display: flex; align-items: center; gap: 9px; }
+    .pill { font-size: 11.5px; padding: 3px 9px; border-radius: 99px; background: rgba(20,184,166,0.16); color: var(--teal); font-weight: 700; }
+    main { max-width: 1240px; margin: 0 auto; padding: 22px; display: grid; grid-template-columns: 430px 1fr; gap: 20px; }
+    @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    h2 { font-size: 14.5px; font-weight: 700; margin-bottom: 11px; }
+    label { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; margin: 9px 0 4px; }
+    input, select, textarea { width: 100%; background: #070b13; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; font-family: inherit; }
+    textarea { font-family: ui-monospace, Consolas, monospace; min-height: 95px; }
+    button, a.btn { font-family: inherit; font-size: 13px; font-weight: 600; border-radius: 8px; padding: 9px 14px; cursor: pointer; border: 1px solid var(--border); background: #1e293b; color: var(--text); text-decoration: none; }
+    button.primary { background: var(--teal); color: #042f2e; border: none; width: 100%; margin-top: 12px; }
+    pre { background: #070b13; border: 1px solid var(--border); border-radius: 10px; padding: 13px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; overflow-x: auto; color: #e2e8f0; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">⚡ PulseAPI Workbench <span class="pill">Python FastAPI + Strict TypeScript</span></div>
+    <a class="btn" href="../">← All SaaS Apps</a>
+  </header>
+  <main>
+    <section class="card">
+      <h2>1. Typed Pydantic v2 / TypeScript Request Builder</h2>
+      <label>Workspace Slug (<code>^[a-z0-9-]+$</code>)</label>
+      <input id="wsSlug" value="defi-analytics-prod" />
+      <label>Execution Mode (<code>TaskMode</code> Union)</label>
+      <select id="modeSel">
+        <option value="DEEP_RECONCILE">DEEP_RECONCILE</option>
+        <option value="FAST_INDEX">FAST_INDEX</option>
+        <option value="WEBHOOK_SYNC">WEBHOOK_SYNC</option>
+      </select>
+      <label>Idempotency Key (Try clicking twice to test deduplication!)</label>
+      <input id="idemInput" value="idem-session-2026-01" />
+      <label>Payload Items (One per line)</label>
+      <textarea id="itemsInput">eth:block:19400120
+base:block:22019400
+arb:tx:0x89f1c2e4</textarea>
+      <button class="primary" id="dispatchBtn">Dispatch Typed Request →</button>
+    </section>
+
+    <section class="card">
+      <h2>2. Validated Response Envelope (<code>ApiResult&lt;TaskRecord&gt;</code>)</h2>
+      <pre id="respOut"></pre>
+      <h2 style="margin-top:16px;">3. End-to-End FastAPI + TypeScript Contract</h2>
+      <pre>POST /api/v1/tasks  •  Header: X-API-Key
+Backend: Python 3.12 + FastAPI + Pydantic v2 (tested via TestClient + pytest in CI)
+Frontend: TypeScript 5.6 (--strict --noUncheckedIndexedAccess) discriminated ApiResult&lt;T&gt; SDK</pre>
+    </section>
+  </main>
+  <script>
+    const cache = new Map();
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    async function dispatch() {
+      const ws = document.getElementById("wsSlug").value.trim();
+      const mode = document.getElementById("modeSel").value;
+      const idem = document.getElementById("idemInput").value.trim();
+      const items = document.getElementById("itemsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
+
+      if (!/^[a-z0-9-]{2,48}$/.test(ws)) {
+        document.getElementById("respOut").textContent = JSON.stringify({ ok: false, status: 422, error: "Pydantic ValidationError: workspace_slug must match ^[a-z0-9-]+$" }, null, 2);
+        return;
+      }
+      if (cache.has(idem)) {
+        const prev = cache.get(idem);
+        document.getElementById("respOut").textContent = JSON.stringify({ ok: true, data: { ...prev, status: "CACHED_IDEMPOTENT" } }, null, 2);
+        return;
+      }
+      const digest = await sha256Hex([...items].sort().join("|"));
+      const rec = {
+        task_id: "tsk_" + digest.slice(0, 12),
+        workspace_slug: ws,
+        mode,
+        item_count: items.length,
+        content_sha256: digest,
+        status: "COMPLETED",
+        created_at: Math.floor(Date.now() / 1000)
+      };
+      cache.set(idem, rec);
+      document.getElementById("respOut").textContent = JSON.stringify({ ok: true, data: rec }, null, 2);
+    }
+    document.getElementById("dispatchBtn").addEventListener("click", dispatch);
+    dispatch();
+  </script>
+</body>
+</html>

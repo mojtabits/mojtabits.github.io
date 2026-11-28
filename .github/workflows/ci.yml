@@ -1,4 +1,4 @@
-name: SaaS Web Suite & Node.js API CI
+name: SaaS Web Suite, Python FastAPI & Strict TypeScript CI
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
     branches: [ main ]
 
 jobs:
-  test-saas-suite:
+  test-saas-fastapi-typescript:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,5 +16,17 @@ jobs:
         with:
           node-version: "22"
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Run Node.js SaaS API & Bundle Verification Tests
         run: node --test backend/test_saas_api.mjs
+
+      - name: Typecheck Frontend SDK (tsc --strict --noEmit)
+        run: npx --yes typescript@5.6.3 -p fastapi-ts/frontend/tsconfig.json
+
+      - name: Install FastAPI + HTTPX & Run Pytest Suite
+        run: |
+          pip install --quiet fastapi httpx pytest
+          PYTHONPATH=fastapi-ts/backend pytest fastapi-ts/backend/test_app.py -v
